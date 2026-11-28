@@ -21,12 +21,17 @@ python train.py --demo      # offline smoke test with a tiny random BERT (not a 
 ```
 
 ## Results
-> Fill in after running on the real dataset (from `reports/results.json`).
+Run on the Hugging Face dataset [`community-datasets/roman_urdu`](https://huggingface.co/datasets/community-datasets/roman_urdu) (Roman Urdu sentiment: Positive / Negative / Neutral). After dropping empty rows: 20,116 sentences (Neutral 8,816, Positive 6,013, Negative 5,287). Split: 14,080 train / 2,012 val / 4,024 test (stratified). `distilbert-base-multilingual-cased`, 3 epochs, T4 GPU, seed 42.
 
 | Model | Accuracy | Macro-F1 |
 |---|---|---|
-| TF-IDF + Logistic Regression | | |
-| Fine-tuned transformer | | |
+| TF-IDF + Logistic Regression | 0.652 | 0.649 |
+| Fine-tuned DistilBERT (multilingual) | 0.664 | 0.653 |
+
+**Takeaways**
+- The transformer beats the TF-IDF baseline only slightly (+1.2 points accuracy, +0.4 macro-F1), a gain too small to justify its cost on its own.
+- Roman Urdu is written informally with inconsistent spelling, and this multilingual model was not pre-trained on Romanized Urdu. That limits what fine-tuning can recover.
+- Likely next steps: a model with better Roman Urdu coverage (e.g. `xlm-roberta-base`), more epochs, text normalization, and error analysis on the Neutral class.
 
 ## Ideas to extend
 Error analysis on misclassified examples, a FastAPI endpoint, a Streamlit/Hugging Face Space demo, class-imbalance handling.
